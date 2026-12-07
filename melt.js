@@ -8,6 +8,7 @@
      every frame is fed back in, so the streaks build up and linger
    - the centre of the photo stays sharp
    - the zoom centre drifts gently toward the cursor
+   - moving the mouse paints a smeary brush stroke into the photo (see MOUSE below)
    - every few seconds (or on click) it melts into the next photo
 
    To change the photos, edit the list below. The numbers under
@@ -25,18 +26,30 @@ const MELT_HOLD_SECONDS = 8;   // how long each photo stays
 const MELT_SECONDS = 4.5;      // how long the fade between photos takes
 
 // LOOK
-const MELT_EDGE_START = 0.3;   // how big the sharp centre is (0 = tiny, 0.6 = most of the screen)
-const MELT_FEEDBACK = 0.96;    // how long the streaks linger (0.85 short ... 0.97 very long)
+const MELT_EDGE_START = 0.24;  // how big the sharp centre is (0 = tiny, 0.6 = most of the screen)
+const MELT_FEEDBACK = 0.94;    // how long the streaks linger (0.85 short ... 0.97 very long)
 const MELT_STREAK = 0.42;      // how long the radial streaks are
 const MELT_SPREAD = 0.0065;    // how fast the streaks stream outward
 const MELT_SPEED = 0.35;       // speed of the painterly drift (1 = fast, 0.2 = very slow)
+const MELT_RADIAL = 0.5;       // 0 = streaks swirl every which way, 1 = they all point out from the face
 const MELT_LOOM_SECONDS = 26;  // one slow push in and back out
 const MELT_LOOM_AMOUNT = 0;    // 0 = no zoom in/out; 1 = the slow push-in
+// MOUSE: moving the cursor paints a smeary brush stroke into the photo
+const MELT_BRUSH_SIZE = 0.16;  // how wide the brush is (0.08 thin ... 0.25 wide)
+const MELT_BRUSH_PULL = 3.0;   // how far the stroke drags the photo along (0 = off, 3 = a lot)
+const MELT_BRUSH_WARP = 0.012; // how liquid and painterly the stroke is (0 = clean drag, 0.03 very wavy)
+const MELT_BRUSH_LINGER = 0.93;// how long the stroke stays before melting back (0.85 short ... 0.97 long)
+const MELT_MOVE_BOOST = 0.5;   // how much faster all the streaks stream while the mouse moves
+const MELT_BRUSH_STREAK = 0.08;      // length of the streak the brush drags through the photo (0 = none)
+const MELT_BRUSH_FOLLOW = 0.08;      // how quickly the brush catches up with the cursor (0.02 lazy ... 0.3 instant)
+const MELT_BRUSH_ON_FACE = 0.3;      // brush strength over the face (0 = none, 1 = same as elsewhere)
+const MELT_BRUSH_MAX_SPEED = 0.007;  // top speed of the brush, so fast mouse moves still paint slowly
 // FRAMING: the photo always fills the screen; this is where its centre sits,
 // measured from the top of the photo (0.487 = the hands-at-the-bangs to collar crop).
 const MELT_CENTER_FROM_TOP = 0.487;
 // 1 = photo exactly fills the screen; lower zooms out (the sides then stretch and fade)
 const MELT_ZOOM = MELT_IS_PHONE ? 1.0 : 0.85;
+const MELT_FIT = 0.55; // on wide windows, how much of the photo's height stays in view (1 = all of it)
 const MELT_FOCUS = MELT_IS_PHONE  // where the sharp centre sits (0..1 across, 0..1 bottom to top)
   ? { x: 0.5, y: 0.58 }             // phone: the face in the portrait photo
   : { x: 0.5, y: 0.52 };            // desktop: the face
@@ -121,6 +134,24 @@ const Melt = (() => {
     uniform float uSpread;
     uniform float uCenterTop;
     uniform float uZoom;
+    uniform vec2 uBrush;        // cursor, 0..1
+    uniform vec2 uBrushVel;     // how far the cursor moved this frame
+    uniform float uBrushForce;  // 0 when still, 1 when moving fast
+    uniform float uBrushSize;
+    uniform float uBrushPull;
+    uniform float uBrushLinger;
+    uniform float uBrushWarp;
+    uniform float uRadial;
+    uniform float uBrushOnFace; // brush strength over the face, 0..1
+    uniform float uBrushStreak; // how long the brush's motion streak is      // how much the streaks still pull toward the face
+
+    // direction of the paint flow at a point: random and slowly turning
+    vec2 flowDir(vec2 q, float t) {
+      float a = noise(q * 2.0 + vec2(t * 0.04, -t * 0.03)) * 7.5
+              + noise(q * 4.0 + vec2(-t * 0.05, t * 0.02)) * 0.7;
+      return vec2(cos(a), sin(a));
+    }
+    uniform float uMoveBoost;
 
     vec2 cover(vec2 uv, vec2 img) {
       float rs = uRes.x / uRes.y, ri = img.x / img.y;
@@ -165,7 +196,7 @@ const Melt = (() => {
 
       // distance from the focus point, corrected for screen shape
       vec2 dir = uv - uFocus;
-      float r = length(dir * vec2(aspect, 1.0)) / max(aspect, 1.0) * 1.6;
+      float r = length(dir * vec2(aspect, 1.0)) * 1.6;   // measured in screen heights, so any window shape behaves the same
       float edge = smoothstep(uEdgeStart, uEdgeStart + 0.6, r + meltWave * 0.2);
 
       // slow painterly drift, stronger away from the centre
@@ -180,35 +211,80 @@ const Melt = (() => {
       float n = fbm(q * 2.5 + t * 0.15) * 0.5 + 0.5;
       float k = smoothstep(n - 0.45, n + 0.45, uMix * 1.9 - 0.45);  // wide, soft dissolve
 
-      // rays: streak strength varies with the angle around the face, so the
-      // smear breaks into visible lines instead of an even haze
+      // the flow the paint follows here: a slowly turning noise field, so the
+      // streaks run in random, curving directions instead of straight out from the face
+      vec2 fd = flowDir(q, t);
+      vec2 fdUv = vec2(fd.x / aspect, fd.y);
+
+      // broad paint smudges: soft, wide variation in how far each smear runs
+      // (kept low-frequency so it reads as smudged paint, not hair or wrinkles)
+      vec2 fp = vec2(dot(q, vec2(-fd.y, fd.x)), dot(q, fd));
+      float bristle = noise(vec2(fp.x * 7.0, fp.y * 1.2 + t * 0.1)) * 0.7
+                    + noise(vec2(fp.x * 15.0, fp.y * 2.0 - t * 0.12)) * 0.3;
+      bristle = smoothstep(-0.45, 0.5, bristle);
+
+      // light rays (the earlier look): streak strength changes with the angle around
+      // the face, so part of the smear breaks into beams shooting outward
       float ang = atan(dir.y, dir.x * aspect);
       float rays = fbm(vec2(cos(ang), sin(ang)) * 9.0 + vec2(t * 0.03, -t * 0.02)) * 0.5 + 0.5;
       rays = smoothstep(0.2, 0.85, rays);
+      float vary = mix(bristle, rays, uRadial);
+      float clump = smoothstep(-0.3, 0.5, fbm(q * 2.2 + vec2(t * 0.05, 3.0)));  // patchy: some areas smear far more
 
-      // radial zoom blur: average the photo along the line toward the centre
+      // painterly smear: average the photo along a curving path through the flow,
+      // with a little of the old pull toward the face mixed in
       vec3 fresh = vec3(0.0);
       float total = 0.0;
-      float len = uStreak * edge * (1.0 + meltWave) * mix(0.35, 1.6, rays);
+      float stepLen = uStreak * edge * (1.0 + meltWave) * mix(0.2, 1.5, vary) * mix(0.4, 1.4, clump) * 0.018;
+      vec2 p = base;
+      // the brush streaks the photo itself behind the cursor (a visible stroke
+      // through her hair and skin, not just a shift of the existing smear)
+      vec2 bd0 = (uv - uBrush) * vec2(aspect, 1.0);
+      float blob0 = fbm(bd0 * 14.0 + vec2(t * 0.6, -t * 0.4)) * 0.5 + 0.5;
+      float size0 = uBrushSize * mix(0.45, 1.6, blob0);
+      float brush0 = exp(-dot(bd0, bd0) / (size0 * size0)) * uBrushForce
+                   * mix(uBrushOnFace, 1.0, smoothstep(uEdgeStart * 0.5, uEdgeStart + 0.35, r));
+      vec2 bdir = length(uBrushVel) > 0.000001 ? normalize(uBrushVel) : vec2(0.0);
+      vec2 brushStep = -bdir * brush0 * uBrushStreak / 13.0;
+      // the ray part steps straight toward the face, as long as the original beams
+      vec2 rayStep = (uFocus - base) * uStreak * edge * (1.0 + meltWave) * mix(0.35, 1.6, rays) / 13.0;
       for (int i = 0; i < 14; i++) {
-        float s = float(i) / 13.0;
-        float w = 1.0 - s * 0.7;
-        fresh += photo(base - (base - uFocus) * s * len, k) * w;
+        float w = 1.0 - float(i) / 13.0 * 0.7;
+        fresh += photo(p, k) * w;
         total += w;
+        vec2 d = flowDir(vec2(p.x * aspect, p.y), t);
+        p += vec2(d.x / aspect, d.y) * stepLen * (1.0 - uRadial) + rayStep * uRadial * 1.3 + brushStep;
       }
       fresh /= total;
 
-      // the previous frame, scaled up from the focus so it streams outward
-      vec2 fuv = uFocus + (uv - uFocus) * (1.0 - uSpread * (1.0 + meltWave) * mix(0.4, 1.8, rays)) + flow * 0.0012 * edge;
-      vec2 step = (fuv - uFocus) * 0.012;
+      // the previous frame, carried along the flow so the smears keep travelling
+      float spread = uSpread * (1.0 + uBrushForce * uMoveBoost) * (1.0 + meltWave) * mix(0.3, 1.8, vary) * mix(0.5, 1.4, clump);
+      float raySpread = uSpread * (1.0 + uBrushForce * uMoveBoost) * (1.0 + meltWave) * mix(0.4, 1.8, rays);
+      vec2 fuv = uv - fdUv * spread * 0.8 * (1.0 - uRadial) - (uv - uFocus) * raySpread * uRadial * 1.3 + flow * 0.0012 * edge;
+
+      // the cursor brush: an irregular, ragged blob that drags the paint after the
+      // cursor and swirls it in random directions. It stays in the loop and melts back.
+      vec2 bd = (uv - uBrush) * vec2(aspect, 1.0);
+      float blob = fbm(bd * 14.0 + vec2(t * 0.6, -t * 0.4)) * 0.5 + 0.5;
+      float size = uBrushSize * mix(0.45, 1.6, blob);
+      float hairs = smoothstep(-0.4, 0.5, noise(vec2(fp.x * 9.0, fp.y * 2.0 + t * 0.5)));
+      float brush = exp(-dot(bd, bd) / (size * size)) * uBrushForce * mix(0.25, 1.0, hairs);
+      // gentler over the face, so it stays readable while you paint around it
+      brush *= mix(uBrushOnFace, 1.0, smoothstep(uEdgeStart * 0.5, uEdgeStart + 0.35, r));
+      vec2 sd = flowDir(q * 2.7 + vec2(11.0, 4.0), t * 4.0);
+      fuv -= uBrushVel * brush * uBrushPull * mix(0.3, 1.5, blob);
+      fuv += vec2(sd.x / aspect, sd.y) * brush * uBrushWarp;
+
+      // soften along the flow so the smear reads as brushed, not pixelly
+      vec2 step = mix(fdUv * 0.003 + vec2(-fdUv.y, fdUv.x) * 0.0015, (fuv - uFocus) * 0.012, uRadial);
       vec3 fb = texture2D(uPrev, fuv).rgb * 0.3;
       fb += texture2D(uPrev, fuv - step).rgb * 0.25;
       fb += texture2D(uPrev, fuv - step * 2.0).rgb * 0.2;
       fb += texture2D(uPrev, fuv + step).rgb * 0.15;
       fb += texture2D(uPrev, fuv + step * 2.0).rgb * 0.1;
 
-      // centre = clean photo, outside = streaking feedback
-      float persist = clamp(edge * uFeedback, 0.0, 0.985);
+      // centre = clean photo, outside = smearing feedback
+      float persist = clamp(max(edge * uFeedback, brush * uBrushLinger), 0.0, 0.985);
       gl_FragColor = vec4(mix(fresh, fb, persist), 1.0);
     }`;
 
@@ -259,7 +335,8 @@ const Melt = (() => {
     let feed, show;
     try {
       feed = program(FEED, ["uA", "uB", "uPrev", "uSizeA", "uSizeB", "uRes", "uTime", "uLoom", "uMix",
-        "uFocus", "uEdgeStart", "uFeedback", "uStreak", "uSpread", "uCenterTop", "uZoom"]);
+        "uFocus", "uEdgeStart", "uFeedback", "uStreak", "uSpread", "uCenterTop", "uZoom",
+        "uBrush", "uBrushVel", "uBrushForce", "uBrushSize", "uBrushPull", "uBrushLinger", "uMoveBoost", "uBrushWarp", "uRadial", "uBrushOnFace", "uBrushStreak"]);
       show = program(SHOW, ["uImg", "uRes", "uMouse", "uSidebar"]);
     } catch (err) {
       console.warn("Melt shader failed, showing plain photos instead.", err);
@@ -322,6 +399,8 @@ const Melt = (() => {
     const target = { x: 0.5, y: 0.5 };
     const mouse = { x: 0.5, y: 0.5, vx: 0, vy: 0, force: 0 };
     const focus = { x: MELT_FOCUS.x, y: MELT_FOCUS.y };
+    // the brush follows the cursor closely (the light and focus above lag behind on purpose)
+    const brush = { x: 0.5, y: 0.5, vx: 0, vy: 0, force: 0 };
     function onMove(x, y) {
       target.x = x / window.innerWidth;
       target.y = 1 - y / window.innerHeight;
@@ -347,6 +426,7 @@ const Melt = (() => {
     let meltStart = 0;
     let holdStart = performance.now();
     let ping = 0;
+    let lastStep = 0;
 
     function startTransition() {
       if (!visible || melting || MELT_PHOTOS.length < 2) return;
@@ -359,6 +439,10 @@ const Melt = (() => {
 
     draw = function frame(now) {
       if (!textures[0]) { rafId = null; return; } // first photo not in yet; loading restarts the loop
+      // run the effect at a steady 60 steps a second, so it moves the same on a
+      // 120Hz Mac screen as on a 60Hz one (each step smears a fixed amount)
+      if (now - lastStep < 1000 / 62) { rafId = visible ? requestAnimationFrame(frame) : null; return; }
+      lastStep = now;
       const px = mouse.x, py = mouse.y;
       mouse.x += (target.x - mouse.x) * 0.035;
       mouse.y += (target.y - mouse.y) * 0.035;
@@ -366,6 +450,19 @@ const Melt = (() => {
       mouse.vy = mouse.y - py;
       const speed = Math.hypot(mouse.vx, mouse.vy);
       mouse.force += (Math.min(speed * 120, 1) - mouse.force) * 0.03;
+      // the brush glides after the cursor at its own unhurried pace: a fast flick
+      // of the mouse still paints a slow, heavy stroke instead of a sudden jump
+      const bx = brush.x, by = brush.y;
+      let sx = (target.x - brush.x) * MELT_BRUSH_FOLLOW, sy = (target.y - brush.y) * MELT_BRUSH_FOLLOW;
+      const step = Math.hypot(sx, sy);
+      if (step > MELT_BRUSH_MAX_SPEED) { sx *= MELT_BRUSH_MAX_SPEED / step; sy *= MELT_BRUSH_MAX_SPEED / step; }
+      brush.x += sx;
+      brush.y += sy;
+      // velocity eases too, so the stroke never changes direction abruptly
+      brush.vx += (brush.x - bx - brush.vx) * 0.15;
+      brush.vy += (brush.y - by - brush.vy) * 0.15;
+      const bSpeed = Math.hypot(brush.vx, brush.vy);
+      brush.force += (Math.min(bSpeed / MELT_BRUSH_MAX_SPEED, 1) - brush.force) * 0.05;
 
       if (!melting && (now - holdStart) / 1000 > MELT_HOLD_SECONDS) startTransition();
       if (melting) {
@@ -400,7 +497,11 @@ const Melt = (() => {
       gl.uniform1f(feed.u.uTime, now / 1000 * MELT_SPEED);
       gl.uniform1f(feed.u.uMix, mixValue);
       gl.uniform1f(feed.u.uCenterTop, MELT_CENTER_FROM_TOP);
-      gl.uniform1f(feed.u.uZoom, MELT_ZOOM);
+      // wide windows: zoom out so the photo always shows MELT_FIT of its height
+      // (the whole head and hands); the sides beyond it stretch and fade
+      const screenAspect = canvas.width / canvas.height, photoAspect = A.w / A.h;
+      const fitZoom = screenAspect > photoAspect ? (photoAspect / screenAspect) / MELT_FIT : 1;
+      gl.uniform1f(feed.u.uZoom, Math.min(MELT_ZOOM, fitZoom));
       // the zoom centre drifts gently toward the cursor
       focus.x += (MELT_FOCUS.x + (mouse.x - 0.5) * 0.3 - focus.x) * 0.01;
       focus.y += (MELT_FOCUS.y + (mouse.y - 0.5) * 0.3 - focus.y) * 0.01;
@@ -410,6 +511,17 @@ const Melt = (() => {
       gl.uniform1f(feed.u.uFeedback, MELT_FEEDBACK);
       gl.uniform1f(feed.u.uStreak, MELT_STREAK);
       gl.uniform1f(feed.u.uSpread, MELT_SPREAD);
+      gl.uniform2f(feed.u.uBrush, brush.x, brush.y);
+      gl.uniform2f(feed.u.uBrushVel, brush.vx, brush.vy);
+      gl.uniform1f(feed.u.uBrushForce, brush.force);
+      gl.uniform1f(feed.u.uBrushSize, MELT_BRUSH_SIZE);
+      gl.uniform1f(feed.u.uBrushPull, MELT_BRUSH_PULL);
+      gl.uniform1f(feed.u.uBrushLinger, MELT_BRUSH_LINGER);
+      gl.uniform1f(feed.u.uMoveBoost, MELT_MOVE_BOOST);
+      gl.uniform1f(feed.u.uBrushWarp, MELT_BRUSH_WARP);
+      gl.uniform1f(feed.u.uRadial, MELT_RADIAL);
+      gl.uniform1f(feed.u.uBrushOnFace, MELT_BRUSH_ON_FACE);
+      gl.uniform1f(feed.u.uBrushStreak, MELT_BRUSH_STREAK);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       // pass 2: draw it to the screen
