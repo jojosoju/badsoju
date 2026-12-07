@@ -59,7 +59,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: #ffffff; /* overlay color */
+  background: #000000; /* overlay color */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -67,10 +67,12 @@
 }
 
 #intro-screen h1 {
-  font-family: 'Archivo Black', sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 700;
   font-size: 6vw;
-  color: #000000;
-  letter-spacing: -1px;
+  color: #ffffff;
+  letter-spacing: 0px;
+  white-space: nowrap;
   opacity: 0;
   animation: fadeInOut 1.5s ease-in-out forwards;
 }
@@ -94,19 +96,20 @@ body {
   font-family: "Helvetica", monospace;
   font-style: normal;
   font-size: 13px;
-  background: #ffffff;
-  color: #000000;
+  background: #000000;
+  color: #ffffff;
 }
 body, a {
   cursor: crosshair !important;
 }
 
 .name h1 {
-  font-family: 'Archivo Black', sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-style: normal;
-  font-weight: 550;
+  font-weight: 700;
+  white-space: nowrap;
   font-size: 250%;
-  color: #000000;
+  color: #ffffff;
   letter-spacing: 0px;
   transform: scaleX(0.99);
   margin-bottom: 15px;
@@ -116,7 +119,7 @@ h2 {
   font-family: "Times New Roman", monospace;
   font-style: italic;
   font-size: 13px;
-  color: #c2185b;
+  color: #ec407a;
   font-weight: normal;
   margin-bottom: 6px;
 }
@@ -132,7 +135,7 @@ h2 {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .sidebar-top {
@@ -153,7 +156,7 @@ h2 {
 }
 
 .name a:hover {
-  color: #b0688e;
+  color: #ed8ec1;
   opacity: 0.6;
   text-decoration: none;
 }
@@ -163,7 +166,7 @@ h2 {
   text-decoration: none;
   font-family: "Times New Roman", monospace;
   font-style: italic;
-  color: #c2185b;
+  color: #ec407a;
   margin-bottom: 2px;
   transition: opacity 0.3s ease;
 }
@@ -182,20 +185,20 @@ h2 {
 .features p {
   font-family: "Times New Roman", monospace;
   font-style: italic;
-  font-size: 11px;
-  color: #c2185b;
+  font-size: 12px;
+  color: #ec407a;
   margin-bottom: 3px;
 }
 
 .sidebar-bottom {
   font-family: "Times New Roman", monospace;
   font-style: normal;
-  font-size: 11px;
-  color: #c2185b;
+  font-size: 12px;
+  color: #ec407a;
   line-height: 1.3;
 }
 .sidebar-bottom a {
-  color: #c2185b;
+  color: #ec407a;
   text-decoration: none; 
   cursor: crosshair !important; /*REMEMBER TO FIND CURSOR IMAGE YA*/
 }
@@ -243,7 +246,7 @@ h2 {
 .content img,
 .content video {
   height: auto;
-  background: #f3f3f3;
+  background: #1a1a1a;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -271,6 +274,259 @@ h2 {
   }
 }
 
+
+/* HOMEPAGE MELT (see melt.js): live photo behind the sidebar */
+#melt, #melt-fallback {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+#melt-fallback { object-fit: cover; }
+
+/* MUSIC PAGE: full-screen looping video background */
+#music-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+body.music-page #music-bg { opacity: 1; }
+
+/* closing the menu gently (used when opening Music) */
+@keyframes softFadeOut { from { opacity: 1; } to { opacity: 0; } }
+body.menu-open.menu-fading .menu-section { animation: softFadeOut 0.6s ease both; }
+/* soft dark fade on the left so the side column and set list stay readable */
+body.music-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 34% 40% at 50% 50%, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%),
+    linear-gradient(to right, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.6) 18%, rgba(0,0,0,0) 42%);
+  animation: softFadeIn 1.2s ease both;
+}
+@media (max-width: 768px) {
+  body.music-page::before { background: radial-gradient(ellipse 70% 32% at 50% 50%, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0) 100%); }
+}
+
+/* the DJ sets listed on the Music page (same look as the homepage description) */
+#music-sets {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);  /* centred in the middle of the screen */
+  text-align: center;
+  white-space: nowrap;
+  z-index: 20;
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ec407a;
+}
+#music-sets a { color: #ec407a; text-decoration: none; }
+#music-sets a:hover { color: #ed8ec1; }
+#music-sets .gap { height: 0.6em; }
+/* fades in together with the video and stays on, even with the menu open */
+body.music-page #music-sets { display: block; animation: softFadeIn 1.2s ease both; }
+@media (max-width: 768px) {
+  /* on phones the open menu fills the screen, so the list steps aside for it */
+  body.music-page.menu-open:not(.menu-fading) #music-sets { display: none; }
+}
+@media (max-width: 768px) {
+  #music-sets { font-size: 14px; }
+}
+body.melt-home #melt.ready,
+#melt-fallback.show { opacity: 1; }
+body.melt-home #melt { pointer-events: auto; }
+.sidebar { z-index: 2; }
+#melt-counter {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  font-size: 12px;
+  color: #ec407a;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.85);
+  user-select: none;
+  display: none;
+}
+body.melt-home #melt-counter { display: block; }
+body.melt-home .sidebar { text-shadow: 0 0 6px rgba(0, 0, 0, 0.6); }
+
+/* MENU: work list + Featured On fold into a hamburger on every page */
+.menu-toggle {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 4px 0 10px;
+  width: 22px;
+  height: 14px;
+  position: relative;
+  cursor: crosshair !important;
+}
+.menu-toggle span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: #ec407a;
+}
+.menu-toggle span:nth-child(1) { top: 0; }
+.menu-toggle span:nth-child(2) { top: 6px; }
+.menu-toggle span:nth-child(3) { top: 12px; }
+.menu-toggle:hover { opacity: 0.6; }
+body:not(.menu-open) .menu-section { display: none; }
+.sidebar-bottom { margin-top: auto; }
+
+/* HOMEPAGE INTRO: short description + email over the image */
+#home-intro {
+  display: none;
+  position: fixed;
+  /* a little below the middle, but never lower than just above the bottom links */
+  bottom: max(30%, 170px);
+  left: 12px;
+  z-index: 20;  /* above the image layer so the email link can be clicked */
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  font-weight: normal;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #ec407a;
+}
+#home-intro a {
+  color: inherit;
+  text-decoration: none;
+}
+#home-intro a:hover { color: #ed8ec1; }
+#home-intro .gap { height: 1.1em; }
+body.melt-home:not(.menu-open) #home-intro { display: block; }
+@media (max-width: 768px) {
+  #home-intro { left: 12px; right: 12px; font-size: 13px; }
+}
+
+/* PAGE FADE-IN: the intro's black screen dissolves to reveal the homepage */
+#intro-screen {
+  transition: opacity 2.5s ease;
+}
+#intro-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* MENU FADE-IN: the work list fades in when the hamburger opens it,
+   and the description fades back in when it closes */
+@keyframes softFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+body.menu-open .menu-section {
+  animation: softFadeIn 0.8s ease both;
+}
+body.melt-home:not(.menu-open) #home-intro {
+  animation: softFadeIn 0.8s ease both;
+}
+
+/* PROJECT PAGES: one full-height horizontal row of photos, starting at the 1/3 line */
+.content {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 33.333%;
+  right: 0;
+  width: auto;
+  margin: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+.strip-track {
+  display: flex;
+  height: 100%;
+  gap: 8px;
+  will-change: transform;
+}
+.content .strip-track img,
+.content .strip-track video {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  flex: 0 0 auto;
+  display: block;
+  object-fit: cover;
+}
+/* a single photo is shown whole, left edge on the 1/3 line */
+.content.single .strip-track img,
+.content.single .strip-track video {
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+body.melt-home .content { pointer-events: auto; }
+
+/* ---------------- PHONES ---------------- */
+@media (max-width: 768px) {
+  /* sidebar becomes a top bar; everything else lives behind the hamburger */
+  .sidebar {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    padding: 14px;
+    z-index: 3;
+    pointer-events: none;          /* empty sidebar space lets taps reach the photos */
+    transition: background 0.4s ease;
+  }
+  .sidebar > * { pointer-events: auto; }
+  .name h1 { font-size: 26px; margin-bottom: 10px; }
+  .menu-toggle { visibility: visible; }
+  body:not(.menu-open) .menu-section { display: none; }
+  body.menu-open .menu-section { animation: softFadeIn 0.6s ease both; }
+  body.menu-open .sidebar {
+    background: rgba(0, 0, 0, 0.92);
+    pointer-events: auto;
+  }
+  body.menu-open .sidebar-scroll { font-size: 14px; }
+  .projects a { margin-bottom: 6px; }  /* easier to tap */
+  /* links at the bottom: on the homepage and inside the open menu only */
+  body:not(.melt-home):not(.menu-open) .sidebar-bottom { display: none; }
+
+  /* photo strip fills the screen under the name */
+  .content {
+    top: 92px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    touch-action: none;
+  }
+  .strip-track { gap: 6px; }
+  .content.single .strip-track img,
+  .content.single .strip-track video {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center top;
+  }
+
+  /* sit low, in the dark part of the photo just above the links, off her face */
+  #home-intro { left: 14px; right: 14px; font-size: 13px; top: auto; bottom: 120px; transform: none; }
+}
 </style>
 </head>
 
@@ -278,6 +534,28 @@ h2 {
 <div id="intro-screen"> <!--FOR INTRO-->
   <h1>JOSEPH KOH</h1>
 </div>
+<img id="melt-fallback" alt="">
+<canvas id="melt"></canvas>
+<div id="melt-counter"></div>
+
+<video id="music-bg" muted loop playsinline preload="none"></video>
+<div id="music-sets">
+  <b>Highlight Mixes</b>
+  <div class="gap"></div>
+  <a href="https://soundcloud.com/yi_yi_yi/three-fights-for-the-taste-1" target="_blank">3 Fight For The Taste Of Burning</a><br>
+  <a href="https://soundcloud.com/yi_yi_yi/cymatic" target="_blank">CYMATIC</a><br>
+  <a href="https://soundcloud.com/yi_yi_yi/dbl-happyness" target="_blank">DBL HAPPYNESS</a><br>
+  <a href="https://soundcloud.com/yi_yi_yi/comedown-like-a-prayer" target="_blank">COMEDOWN LIKE A PRAYER ㅁㄷㅁㅐ</a><br>
+  <a href="https://soundcloud.com/yi_yi_yi/c-u-in-hell" target="_blank">C U IN HELL</a><br>
+  <a href="https://www.youtube.com/watch?v=Mp1sUWqwgHA&amp;t=1240s" target="_blank">Bangkok Community Radio</a>
+</div>
+<div id="home-intro">
+  Fashion Photographer and Producer<br>
+  Based in Singapore.
+  <div class="gap"></div>
+  <a href="mailto:studio@badsoju.online">studio@badsoju.online</a>
+</div>
+
 <div class="container">
   <div class="sidebar">
 
@@ -285,9 +563,10 @@ h2 {
     <div class="name">
       <h1><a data-project="JOSEPH KOH">JOSEPH KOH</a></h1>
     </div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Work menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
-<h2><b>Work</b></h2>
-  <div class="sidebar-scroll">
+<h2 class="menu-section"><b>↑↓ SCROLL WORK ↑↓</b></h2>
+  <div class="sidebar-scroll menu-section">
     
     <div class="projects">
         <a data-project="National Gallery Singapore">National Gallery Singapore: Stories on the Bench</a>
@@ -328,6 +607,8 @@ h2 {
         <a data-project="PORCELAIN">PORCELAIN</a>
         <a data-project="How Long Will You Stay">How Long Will You Stay?</a>
         <a data-project="TRICIA AQUA TERRA">TRICIA for Omega</a>
+        <a data-project="Tricia for UGG">Tricia for UGG</a>
+        <a data-project="ROOM SERVICE">ROOM SERVICE</a>
         <a data-project="Dirty Manners">Dirty Manners</a>
         <a data-project="H香N G K港N G story for emptymanualco">H香NG K港NG story for emptymanualco</a>
         <a data-project="Pras The Bandit | HYPEBEAST Indonesia">Pras The Bandit | HYPEBEAST Indonesia</a>
@@ -342,10 +623,8 @@ h2 {
 
   <div class="sidebar-bottom">
     <br>
-    <div class="features">
-    <p><span style="font-size: 108%; font-weight: 550;">↑↓ SCROLL WORK ↑↓</span></p></div>
-    <br>
 
+    <div class="menu-section">
     <h2><b>Featured On</b></h2>
 
     <div class="features">
@@ -355,11 +634,14 @@ h2 {
       <p>Hypebeast</p>
       <p>F ZINE Singapore</p>
     </div>
+    <br>
+    <h2><b><a class="music-link" data-project="Music">Music</a></b></h2>
+    </div>
 
     <br>
     <a href="https://www.instagram.com/badsoju/?hl=en" target="_blank">Instagram</a><br>
     <a href="https://soundcloud.com/yi_yi_yi" target="_blank">Soundcloud</a><br>
-    <a href="mailto:studio@badsoju.online">studio@badsoju.online</a><br>
+    <a href="mailto:studio@badsoju.online">Contact</a><br>
     Singapore ©
   </div>
 
@@ -370,9 +652,11 @@ h2 {
 </div>
 
 <script src="media-sizes.js"></script>
+<script src="melt.js"></script>
 <script>
 
 const projects = {
+  "Music": [],  // its own page: a video background (see renderProject)
   "JOSEPH KOH": [
     "Images/homepage images/Plastic LOV3.mp4",
     "Images/homepage images/All Your Secrets Safe With Me-1.jpg",
@@ -511,6 +795,13 @@ const projects = {
     "Images/Tricia for Charles & Keith/Tricia for Charles & Keith-4.jpg",
     "Images/Tricia for Charles & Keith/Tricia for Charles & Keith-5.jpg"
   ],
+  "Tricia for UGG": [
+    "Images/Tricia for UGG/Tricia for UGG-1.mp4"
+  ],
+  "ROOM SERVICE": [
+    "Images/ROOM SERVICE/ROOM SERVICE-1.jpg",
+    "Images/ROOM SERVICE/ROOM SERVICE-2.jpg"
+  ],
   "GIRLS NIGHT OUT": [
     "Images/GIRLS NIGHT OUT/GENTLEMONSTER GIRLS NIGHT OUT-1.jpg",
     "Images/GIRLS NIGHT OUT/GENTLEMONSTER GIRLS NIGHT OUT-2.jpg",
@@ -587,7 +878,7 @@ const projects = {
   ],
   "SKINARMA": [
     "Images/SKINARMA/SKINARMA-1.jpg",
-    "Images/SKINARMA/SKINARMA-2.mov",
+    "Images/SKINARMA/SKINARMA-2.mp4",
     "Images/SKINARMA/SKINARMA-3.jpg",
     "Images/SKINARMA/SKINARMA-4.jpg",
     "Images/SKINARMA/SKINARMA-5.mov",
@@ -814,12 +1105,15 @@ const projects = {
 
 };
  // Remove overlay after animation ends
+// then the black screen dissolves so the homepage fades in
+const introScreen = document.getElementById('intro-screen');
 setTimeout(() => {
-  document.getElementById('intro-screen').style.display = 'none';
+  introScreen.classList.add('fade-out');
+  setTimeout(() => { introScreen.style.display = 'none'; }, 2600);
 }, 1500); // matches the CSS animation duration
  
 // SELECT ALL PROJECT LINKS AND THE CONTAINER
-const links = document.querySelectorAll('.projects a, .name a');
+const links = document.querySelectorAll('.projects a, .name a, .music-link');
 const container = document.getElementById('image-container');
 
 // IMAGE/VIDEO SIZES (from media-sizes.js) SO SPACE IS RESERVED BEFORE LOADING
@@ -854,8 +1148,10 @@ const videoObserver = new IntersectionObserver(entries => {
       video.pause();
     }
   });
-}, { rootMargin: "300px 0px" });
+}, { rootMargin: "300px 1200px" });
 
+// bump this after editing photos so browsers fetch the new versions instead of old copies
+const MEDIA_VERSION = "?v=2";
 const IS_VIDEO = src => /\.(mp4|mov)$/i.test(src);
 let switchTimer = null;
 
@@ -889,21 +1185,49 @@ function renderProject(projectName) {
   });
   container.innerHTML = "";
 
-  // Toggle homepage grid for main page
-  if (projectName === "JOSEPH KOH" || projectName === "DAMNSEL" 
-  || projectName === "All Your Secrets Safe With Me" 
-  || projectName === "SKINARMA"
-  || projectName === "Tokyo Analog"
+  // MUSIC: a full-screen looping video background (loads only when opened)
+  const musicBg = document.getElementById("music-bg");
+  const isMusic = projectName === "Music";
+  document.body.classList.toggle("music-page", isMusic);
+  if (isMusic) {
+    container.classList.remove("homepage-grid", "single");
+    fadeMenuClosed();
+    Strip.stop();
+    Melt.hide();
+    if (!musicBg.getAttribute("src")) musicBg.src = "Images/Music/MUSIC.mp4";
+    musicBg.play().catch(() => {});
+    return;
+  }
+  musicBg.pause();
 
-) {
-  container.classList.add("homepage-grid");
-} else {
+  // HOMEPAGE: the melting photos instead of a grid
+  if (projectName === "JOSEPH KOH") {
+    container.classList.remove("homepage-grid");
+    setMenu(false);
+    Strip.stop();
+    container.classList.remove("single");
+    Melt.show();
+    return;
+  }
+  // work pages show the list by default on desktop (the hamburger can fold it);
+  // on phones the open list covers the screen, so it stays folded there.
+  // Set in the same moment the page switches, so the list doesn't flash.
+  setMenu(!window.matchMedia("(max-width: 768px)").matches);
+  Melt.hide();
+
   container.classList.remove("homepage-grid");
-}
+  const sources = projects[projectName];
+  const single = sources.length === 1;
+  container.classList.toggle("single", single);
 
-  projects[projectName].forEach((src, i) => {
+  // one horizontal row of full-height photos
+  const track = document.createElement("div");
+  track.className = "strip-track";
+  container.appendChild(track);
+
+  function makeItem(src, i) {
     if (IS_VIDEO(src)) {
-      // Create video element (source is attached once it scrolls near the screen)
+      // video source is attached once it comes near the screen
       const video = document.createElement("video");
       video.dataset.src = src;
       video.autoplay = true;
@@ -914,28 +1238,101 @@ function renderProject(projectName) {
       reserveSpace(video, src);
       video.addEventListener("loadeddata", () => markLoaded(video), { once: true });
       video.addEventListener("error", () => markLoaded(video), { once: true });
-      container.appendChild(video);
       videoObserver.observe(video);
-    } else {
-      // Create image element
-      const img = document.createElement("img");
-      img.alt = src.split("/").pop();
-      img.decoding = "async";
-      // first few load immediately, the rest as you scroll
-      if (i < 4) {
-        img.fetchPriority = "high";
-      } else {
-        img.loading = "lazy";
-      }
-      reserveSpace(img, src);
-      img.addEventListener("load", () => markLoaded(img), { once: true });
-      img.addEventListener("error", () => markLoaded(img), { once: true });
-      img.src = src;
-      if (img.complete && img.naturalWidth) markLoaded(img);
-      container.appendChild(img);
+      return video;
     }
-  });
+    const img = document.createElement("img");
+    img.alt = src.split("/").pop();
+    img.decoding = "async";
+    img.draggable = false;
+    if (i < 3) img.fetchPriority = "high";
+    reserveSpace(img, src);
+    img.addEventListener("load", () => markLoaded(img), { once: true });
+    img.addEventListener("error", () => markLoaded(img), { once: true });
+    img.src = src + MEDIA_VERSION;
+    if (img.complete && img.naturalWidth) markLoaded(img);
+    return img;
+  }
+
+  sources.forEach((src, i) => track.appendChild(makeItem(src, i)));
+
+  // a second copy of the set follows the first, so the row can loop forever
+  if (!single) {
+    sources.forEach((src, i) => {
+      const el = makeItem(src, i + 3);
+      if (i === 0) el.dataset.loopStart = "1";
+      track.appendChild(el);
+    });
+  }
+  Strip.start(track, single);
 }
+
+// HORIZONTAL STRIP: slow automatic scroll, eases to a stop on hover,
+// mouse wheel / trackpad scrolls it by hand, loops back to the start
+const STRIP_SPEED = 24; // pixels per second
+const Strip = (() => {
+  let track = null, offset = 0, speed = 0, target = 0, hovering = false, last = 0, raf = null;
+
+  function setWidth() {
+    const loopStart = track && track.querySelector("[data-loop-start]");
+    return loopStart ? loopStart.offsetLeft : 0;
+  }
+  function frame(now) {
+    if (!track) { raf = null; return; }
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    target = hovering ? 0 : STRIP_SPEED;
+    speed += (target - speed) * Math.min(dt * 2.5, 1);
+    offset += speed * dt;
+    const w = setWidth();
+    if (w > 0) {
+      while (offset >= w) offset -= w;
+      while (offset < 0) offset += w;
+    }
+    track.style.transform = "translate3d(" + (-offset) + "px, 0, 0)";
+    raf = requestAnimationFrame(frame);
+  }
+
+  // swipe on phones: drag the row, auto-scroll resumes shortly after letting go
+  let touchX = null, resumeTimer = null;
+  container.addEventListener("touchstart", e => {
+    if (!track) return;
+    touchX = e.touches[0].clientX;
+    hovering = true;
+    speed = 0;
+    clearTimeout(resumeTimer);
+  }, { passive: true });
+  container.addEventListener("touchmove", e => {
+    if (!track || touchX === null) return;
+    const x = e.touches[0].clientX;
+    offset += touchX - x;
+    touchX = x;
+  }, { passive: true });
+  container.addEventListener("touchend", () => {
+    touchX = null;
+    resumeTimer = setTimeout(() => { hovering = false; }, 2500);
+  });
+
+  container.addEventListener("mouseenter", () => { hovering = true; });
+  container.addEventListener("mouseleave", () => { hovering = false; });
+  container.addEventListener("wheel", e => {
+    if (!track || container.classList.contains("single")) return;
+    e.preventDefault();
+    offset += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
+  }, { passive: false });
+
+  return {
+    start(newTrack, single) {
+      track = newTrack;
+      offset = 0;
+      speed = single ? 0 : STRIP_SPEED;
+      if (single) { track = null; return; }
+      last = performance.now();
+      if (!raf) raf = requestAnimationFrame(frame);
+    },
+    stop() { track = null; },
+  };
+})();
 
 // WARM UP A PROJECT'S FIRST IMAGES WHEN HOVERING ITS LINK
 const warmed = new Set();
@@ -945,7 +1342,7 @@ function warmProject(projectName) {
   projects[projectName]
     .filter(src => !IS_VIDEO(src))
     .slice(0, 4)
-    .forEach(src => { new Image().src = src; });
+    .forEach(src => { new Image().src = src + MEDIA_VERSION; });
 }
 
 // FUNCTION TO HIGHLIGHT THE ACTIVE LINK
@@ -963,6 +1360,27 @@ links.forEach(link => {
   link.addEventListener("mouseenter", () => {
     warmProject(link.dataset.project);
   });
+});
+
+// HAMBURGER: opens the work list on the homepage
+const menuToggle = document.getElementById("menu-toggle");
+let menuFadeTimer = null;
+function setMenu(open) {
+  clearTimeout(menuFadeTimer);
+  document.body.classList.remove("menu-fading");
+  document.body.classList.toggle("menu-open", open);
+  menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+// fade the menu out, then close it
+function fadeMenuClosed() {
+  if (!document.body.classList.contains("menu-open")) return;
+  document.body.classList.add("menu-fading");
+  clearTimeout(menuFadeTimer);
+  const t = setTimeout(() => setMenu(false), 600);
+  menuFadeTimer = t;
+}
+menuToggle.addEventListener("click", () => {
+  setMenu(!document.body.classList.contains("menu-open"));
 });
 
 // SHOW HOMEPAGE BY DEFAULT
