@@ -155,6 +155,12 @@ h2 {
   display: none;
 }
 
+/* PHOTO / VIDEO / SCROLL WORK headers: more air between them */
+.top-sections h2 { margin-bottom: 14px; }
+.top-sections { margin-top: 18px; margin-bottom: 8px; }
+/* the work list takes about half the column and scrolls inside it */
+.sidebar-scroll { flex: 0 1 auto; max-height: 45vh; }
+
 .name a:hover {
   color: #ed8ec1;
   opacity: 0.6;
@@ -175,6 +181,14 @@ h2 {
   opacity: 0.4;
   font-weight: bold;
 }
+
+/* PHOTO, VIDEO and Music react like the work list */
+.section-link {
+  cursor: crosshair;
+  transition: opacity 0.3s ease;
+}
+.section-link:hover { opacity: 0.4; }
+.section-link.active { opacity: 0.6; color: #ed8ec1; }
 
 .projects a.active {
   opacity: 0.6;
@@ -458,7 +472,40 @@ body.melt-home:not(.menu-open) #home-intro {
 .strip-track {
   display: flex;
   height: 100%;
-  gap: 8px;
+  gap: 0;
+  will-change: transform;
+}
+/* PHOTO page: hovering a photo shows its shoot's name; clicking opens the shoot */
+.shot-link {
+  position: relative;
+  height: 100%;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.shot-name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  text-align: center;
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  font-size: 15px;
+  color: #ec407a;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.shot-link:hover .shot-name { opacity: 1; }
+/* PHOTO page: two rows stacked, each scrolling on its own */
+.strip-track.two-rows { flex-direction: column; will-change: auto; }
+.strip-row {
+  display: flex;
+  height: 50%;
+  flex: 0 0 50%;
   will-change: transform;
 }
 .content .strip-track img,
@@ -514,7 +561,6 @@ body.melt-home .content { pointer-events: auto; }
     bottom: 0;
     touch-action: none;
   }
-  .strip-track { gap: 6px; }
   .content.single .strip-track img,
   .content.single .strip-track video {
     width: 100%;
@@ -565,6 +611,10 @@ body.melt-home .content { pointer-events: auto; }
     </div>
     <button class="menu-toggle" id="menu-toggle" aria-label="Work menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
+<div class="menu-section top-sections">
+  <h2><b><a class="section-link" data-project="PHOTO">PHOTO</a></b></h2>
+  <h2><b><a class="section-link" data-project="VIDEO">VIDEO</a></b></h2>
+</div>
 <h2 class="menu-section"><b>↑↓ SCROLL WORK ↑↓</b></h2>
   <div class="sidebar-scroll menu-section">
     
@@ -574,7 +624,7 @@ body.melt-home .content { pointer-events: auto; }
         <a data-project="F Zine Louis Vuitton 2024">F Zine Louis Vuitton 2024</a>
         <a data-project="NUYOU Singapore 2024">NUYOU Singapore 2024</a>
         <a data-project="JF3 2025 Future Loundry RAGA">JF3 2025: Future Loundry RAGA</a>
-        <a data-project="F Zine 2023">F Zine 2023</a>
+        <a data-project="F Zine 2023">FEMALE Magazine 2023</a>
         <a data-project="AESYNCTX 2024 Fall Winter">AESYNCTX 2024 Fall/Winter</a>
         <a data-project="Carhartt WIP x The Salvages DAZED & DISCO">Carhartt WIP x The Salvages DAZED & DISCO</a>
         <a data-project="GATA Magazine Future Loundry">GATA Magazine Future Loundry</a>
@@ -635,7 +685,7 @@ body.melt-home .content { pointer-events: auto; }
       <p>F ZINE Singapore</p>
     </div>
     <br>
-    <h2><b><a class="music-link" data-project="Music">Music</a></b></h2>
+    <h2><b><a class="section-link" data-project="Music">Music</a></b></h2>
     </div>
 
     <br>
@@ -656,6 +706,58 @@ body.melt-home .content { pointer-events: auto; }
 <script>
 
 const projects = {
+  // PHOTO highlights: photos from the shoots below (hover shows the shoot, click opens it)
+  "PHOTO": [
+    "Images/Plastic LOV3/Plastic LOV3-2.jpg",
+    "Images/You Want To Be Pure Again/You Want To Be Pure Again - 2.jpg",
+    "Images/TRICIA AQUA TERRA/TRICIA AQUA TERRA-1.jpg",
+    "Images/PHOTO/TIAN_GODMANA.jpg",
+    "Images/VOGUE KOREA/VOGUE KOREA - 8.jpg",
+    "Images/DAMNSEL/DAMNSEL-9.jpg",
+    "Images/All Your Secrets Safe With Me/All Your Secrets Safe With Me-1.jpg",
+    "Images/ROOM SERVICE/ROOM SERVICE-2.jpg",
+    "Images/take a look around when you're going down because you'll never feel so high/a7e07ab1-9097-48b1-a64f-fec278ed5bae.jpeg",
+    "Images/Self + Defense/Self + Defense-2.jpg",
+    "Images/P O S T H U M A N S/P O S T H U M A N S-1.jpg",
+    "Images/STRENGTH X POWER/STRENGTH X POWER - 1.jpg",
+    "Images/TRICIA AQUA TERRA/TRICIA AQUA TERRA-2.jpg",
+    "Images/take a look around when you're going down because you'll never feel so high/3.jpg",
+    "Images/PHOTO/haemada @urbn_alienation.jpg",
+    "Images/GATA Magazine Future Loundry/GATA Magazine Future Loundry - 8.jpg",
+    "Images/National Gallery Singapore/National Gallery Singapore - 1.jpg",
+    "Images/DAMNSEL/DAMNSEL-10.jpg",
+    "Images/F Zine 2023/F Zine 2023-8.jpg",
+    "Images/All Your Secrets Safe With Me/All Your Secrets Safe With Me-3.jpg",
+    "Images/PHOTO/how many times have i crossed your mind.jpg",
+    "Images/The BEUTER/The BEUTER-1.jpg",
+    "Images/Tokyo Analog/Tokyo Analog-1.jpg",
+    "Images/PHOTO/model is @juliesanlieu@miscmanagement.jpg",
+    "Images/NUYOU Singapore 2024/NUYOU Singapore 2024 - 1.jpg",
+    "Images/You Want To Be Pure Again/You Want To Be Pure Again - 1.jpg",
+    "Images/VOGUE KOREA/VOGUE KOREA - 1.jpg",
+    "Images/All Your Secrets Safe With Me/All Your Secrets Safe With Me-2.jpg",
+    "Images/How Long Will You Stay/How Long Will You Stay-1.jpg",
+    "Images/GIRLS NIGHT OUT/GENTLEMONSTER GIRLS NIGHT OUT-2.jpg",
+    "Images/PHOTO/LUCY MIENAI.jpg",
+    "Images/DAMNSEL/DAMNSEL-11.jpg",
+    "Images/PHOTO/pink pantheress @marxmae-@dermatronic.jpg",
+    "Images/PHOTO/what is urs will be Urs.jpg",
+    "Images/F Zine Louis Vuitton 2024/F Zine Louis Vuitton 2024 - 1.jpg",
+    "Images/SKINARMA/SKINARMA-15.jpg",
+    "Images/PHOTO/employees must wash hands.jpg",
+    "Images/AESYNCTX 2024 Fall Winter/AESYNCTX 2024 Fall Winter-1.jpg",
+    "Images/PHOTO/nothing in the world belongs to me.jpg",
+    "Images/Blue Lovenote Freestyle/DSCF2862.jpg"
+  ],
+  // VIDEO highlights: videos from the shoots below (hover shows the shoot, click opens it)
+  "VIDEO": [
+    "Images/JF3 2025 Future Loundry RAGA/JF3 2025 Future Loundry RAGA.mp4",
+    "Images/SKINARMA/SKINARMA-2.mp4",
+    "Images/P O S T H U M A N S/natureisnotcreatedintheimageofmanscompassion.mp4",
+    "Images/Plastic LOV3/Plastic LOV3.mp4",
+    "Images/Tricia for UGG/Tricia for UGG-1.mp4",
+    "Images/SKINARMA/SKINARMA-5.mov"
+  ],
   "Music": [],  // its own page: a video background (see renderProject)
   "JOSEPH KOH": [
     "Images/homepage images/Plastic LOV3.mp4",
@@ -767,7 +869,8 @@ const projects = {
     "Images/F Zine 2023/F Zine 2023-3.jpg",
     "Images/F Zine 2023/F Zine 2023-5.jpg",
     "Images/F Zine 2023/F Zine 2023-6.jpg",
-    "Images/F Zine 2023/F Zine 2023-7.jpg"
+    "Images/F Zine 2023/F Zine 2023-7.jpg",
+    "Images/F Zine 2023/F Zine 2023-8.jpg"
   ],
   "Pras The Bandit | HYPEBEAST Indonesia": [
     "Images/Pras The Bandit | HYPEBEAST Indonesia/Pras The Bandit | HYPEBEAST Indonesia-1.jpg",
@@ -799,8 +902,8 @@ const projects = {
     "Images/Tricia for UGG/Tricia for UGG-1.mp4"
   ],
   "ROOM SERVICE": [
-    "Images/ROOM SERVICE/ROOM SERVICE-1.jpg",
-    "Images/ROOM SERVICE/ROOM SERVICE-2.jpg"
+    "Images/ROOM SERVICE/ROOM SERVICE-2.jpg",
+    "Images/ROOM SERVICE/ROOM SERVICE-1.jpg"
   ],
   "GIRLS NIGHT OUT": [
     "Images/GIRLS NIGHT OUT/GENTLEMONSTER GIRLS NIGHT OUT-1.jpg",
@@ -863,7 +966,10 @@ const projects = {
     "Images/STRENGTH X POWER/STRENGTH X POWER - 7.jpg",
     "Images/STRENGTH X POWER/STRENGTH X POWER - 8.jpg",
     "Images/STRENGTH X POWER/STRENGTH X POWER - 9.jpg",
-    "Images/STRENGTH X POWER/STRENGTH X POWER - 10.jpg"
+    "Images/STRENGTH X POWER/STRENGTH X POWER - 10.jpg",
+    "Images/DAMNSEL/DAMNSEL-9.jpg",
+    "Images/DAMNSEL/DAMNSEL-10.jpg",
+    "Images/DAMNSEL/DAMNSEL-11.jpg"
   ],
   "Handsome Guy Omakase": [
     "Images/Handsome Guy Omakase/Handsome Guy Omakase-1.jpg",
@@ -891,6 +997,7 @@ const projects = {
     "Images/SKINARMA/SKINARMA-11.jpg",
     "Images/SKINARMA/SKINARMA-12.mov",
     "Images/SKINARMA/SKINARMA-13.jpg",
+    "Images/SKINARMA/SKINARMA-15.jpg",
   ],
 
   "NUYOU Singapore 2024": [
@@ -1113,7 +1220,7 @@ setTimeout(() => {
 }, 1500); // matches the CSS animation duration
  
 // SELECT ALL PROJECT LINKS AND THE CONTAINER
-const links = document.querySelectorAll('.projects a, .name a, .music-link');
+const links = document.querySelectorAll('.projects a, .name a, .section-link');
 const container = document.getElementById('image-container');
 
 // IMAGE/VIDEO SIZES (from media-sizes.js) SO SPACE IS RESERVED BEFORE LOADING
@@ -1216,7 +1323,12 @@ function renderProject(projectName) {
   Melt.hide();
 
   container.classList.remove("homepage-grid");
-  const sources = projects[projectName];
+  const sources = projects[projectName] || [];
+  if (sources.length === 0) {   // a section with nothing in it yet: blank page
+    Strip.stop();
+    container.classList.remove("single");
+    return;
+  }
   const single = sources.length === 1;
   container.classList.toggle("single", single);
 
@@ -1225,7 +1337,7 @@ function renderProject(projectName) {
   track.className = "strip-track";
   container.appendChild(track);
 
-  function makeItem(src, i) {
+  function makeMedia(src, i) {
     if (IS_VIDEO(src)) {
       // video source is attached once it comes near the screen
       const video = document.createElement("video");
@@ -1254,15 +1366,46 @@ function renderProject(projectName) {
     return img;
   }
 
-  sources.forEach((src, i) => track.appendChild(makeItem(src, i)));
+  // on highlight pages each photo shows its shoot's name on hover, and clicking opens that shoot
+  function makeItem(src, i) {
+    const media = makeMedia(src, i);
+    const shoot = SHOOT_LINK_PAGES.has(projectName) && shootOf(src);
+    if (!shoot) return media;
+    const box = document.createElement("div");
+    box.className = "shot-link";
+    box.appendChild(media);
+    const label = document.createElement("span");
+    label.className = "shot-name";
+    label.textContent = shoot.title;
+    box.appendChild(label);
+    box.addEventListener("click", () => showProject(shoot.name));
+    return box;
+  }
 
-  // a second copy of the set follows the first, so the row can loop forever
-  if (!single) {
-    sources.forEach((src, i) => {
-      const el = makeItem(src, i + 3);
-      if (i === 0) el.dataset.loopStart = "1";
-      track.appendChild(el);
-    });
+  // each row holds its photos, then a second copy so it can loop forever
+  function fillRow(row, list, offsetIndex) {
+    list.forEach((src, i) => row.appendChild(makeItem(src, i + offsetIndex)));
+    if (!single) {
+      list.forEach((src, i) => {
+        const el = makeItem(src, i + 3);
+        if (i === 0) el.dataset.loopStart = "1";
+        row.appendChild(el);
+      });
+    }
+  }
+
+  if (TWO_ROW_PAGES.has(projectName) && !single) {
+    // two rows: photos alternate top, bottom, top, bottom...
+    track.classList.add("two-rows");
+    [sources.filter((_, i) => i % 2 === 0), sources.filter((_, i) => i % 2 === 1)]
+      .forEach((list, r) => {
+        const row = document.createElement("div");
+        row.className = "strip-row";
+        track.appendChild(row);
+        fillRow(row, list, r);
+      });
+  } else {
+    fillRow(track, sources, 0);
   }
   Strip.start(track, single);
 }
@@ -1270,12 +1413,30 @@ function renderProject(projectName) {
 // HORIZONTAL STRIP: slow automatic scroll, eases to a stop on hover,
 // mouse wheel / trackpad scrolls it by hand, loops back to the start
 const STRIP_SPEED = 16.8; // pixels per second
+const TWO_ROW_PAGES = new Set(["PHOTO"]); // pages shown as two rows of photos
+const SHOOT_LINK_PAGES = new Set(["PHOTO", "VIDEO"]); // photos here link back to their own shoot
+
+// which shoot in the work list a photo comes from (name + the title shown in the list)
+function shootOf(src) {
+  for (const link of document.querySelectorAll(".projects a[data-project]")) {
+    const name = link.dataset.project;
+    if (SHOOT_LINK_PAGES.has(name)) continue;
+    if ((projects[name] || []).includes(src)) return { name, title: link.textContent.trim() };
+  }
+  return null;
+}
 const Strip = (() => {
   let track = null, offset = 0, speed = 0, target = 0, hovering = false, last = 0, raf = null;
 
-  function setWidth() {
-    const loopStart = track && track.querySelector("[data-loop-start]");
-    return loopStart ? loopStart.offsetLeft : 0;
+  // the rows that move: the track itself, or each of its rows on two-row pages
+  function rows() {
+    const r = track.querySelectorAll(".strip-row");
+    return r.length ? Array.from(r) : [track];
+  }
+  // how far a row scrolls before it repeats
+  function loopWidth(row) {
+    const loopStart = row.querySelector("[data-loop-start]");
+    return loopStart ? loopStart.offsetLeft - row.offsetLeft : 0;
   }
   function frame(now) {
     if (!track) { raf = null; return; }
@@ -1284,12 +1445,11 @@ const Strip = (() => {
     target = hovering ? 0 : STRIP_SPEED;
     speed += (target - speed) * Math.min(dt * 2.5, 1);
     offset += speed * dt;
-    const w = setWidth();
-    if (w > 0) {
-      while (offset >= w) offset -= w;
-      while (offset < 0) offset += w;
-    }
-    track.style.transform = "translate3d(" + (-offset) + "px, 0, 0)";
+    rows().forEach(row => {
+      const w = loopWidth(row);
+      const x = w > 0 ? ((offset % w) + w) % w : offset;
+      row.style.transform = "translate3d(" + (-x) + "px, 0, 0)";
+    });
     raf = requestAnimationFrame(frame);
   }
 
