@@ -45,7 +45,7 @@ window.MEDIA_SIZES = {
   "Images/Blue Lovenote Freestyle/DSCF3949 copy.jpg": [2160, 1440],
   "Images/Blue Lovenote Freestyle/DSCF4044.jpg": [1991, 2710],
   "Images/Blue Lovenote Freestyle/DSCF4397 copy.jpg": [2160, 2880],
-  "Images/Blue Lovenote Freestyle/blue 2 copy.mp4": [2160, 1440],
+  "Images/Blue Lovenote Freestyle/blue 2 copy.mp4": [1620, 1080],
   "Images/Blue Lovenote Freestyle/thuc 2 copy.mp4": [1620, 1080],
   "Images/Carhartt WIP x The Salvages DAZED & DISCO/Carhartt WIP x The Salvages DAZED & DISCO-1.jpg": [1080, 1351],
   "Images/Carhartt WIP x The Salvages DAZED & DISCO/Carhartt WIP x The Salvages DAZED & DISCO-2.jpg": [1080, 1350],
