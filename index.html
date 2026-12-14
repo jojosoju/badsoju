@@ -521,6 +521,11 @@ body.melt-home:not(.menu-open) #home-intro {
   display: block;
   object-fit: cover;
 }
+/* inside a shoot-link box the photo fills the box, which already has the photo's shape */
+.content .strip-track .shot-link > img,
+.content .strip-track .shot-link > video {
+  width: 100%;
+}
 /* a single photo is shown whole, left edge on the 1/3 line */
 .content.single .strip-track img,
 .content.single .strip-track video {
@@ -1375,6 +1380,9 @@ function renderProject(projectName) {
     if (!shoot) return media;
     const box = document.createElement("div");
     box.className = "shot-link";
+    // the box gets the photo's shape itself, so its width is right before the photo
+    // loads (iPhone Safari otherwise sizes it too narrow and photos overlap)
+    if (media.style.aspectRatio) box.style.aspectRatio = media.style.aspectRatio;
     box.appendChild(media);
     const label = document.createElement("span");
     label.className = "shot-name";
@@ -1438,6 +1446,7 @@ function shootOf(src) {
 }
 const Strip = (() => {
   let track = null, offset = 0, speed = 0, target = 0, hovering = false, last = 0, raf = null;
+  let fling = 0; // glide speed left over from a swipe, px/s
 
   // the rows that move: the track itself, or each of its rows on two-row pages
   function rows() {
@@ -1456,6 +1465,12 @@ const Strip = (() => {
     target = hovering ? 0 : STRIP_SPEED;
     speed += (target - speed) * Math.min(dt * 2.5, 1);
     offset += speed * dt;
+    // after a swipe the row keeps gliding and slows down on its own
+    if (fling) {
+      offset += fling * dt;
+      fling *= Math.exp(-dt * FLING_FRICTION);
+      if (Math.abs(fling) < 5) fling = 0;
+    }
     rows().forEach(row => {
       const w = loopWidth(row);
       const x = w > 0 ? ((offset % w) + w) % w : offset;
@@ -1464,12 +1479,19 @@ const Strip = (() => {
     raf = requestAnimationFrame(frame);
   }
 
-  // swipe on phones: drag the row, auto-scroll resumes shortly after letting go
-  let touchX = null, resumeTimer = null, dragged = 0;
+  // swipe on phones: drag the row (further than the finger moves), let go and it glides,
+  // then auto-scroll resumes shortly after
+  const SWIPE_GAIN = 1.8;       // how far the row moves per pixel of finger movement
+  const FLING_FRICTION = 3;     // how quickly the glide after a swipe slows down (higher = shorter)
+  const RESUME_DELAY = 800;     // ms after lifting the finger before auto-scroll comes back
+  let touchX = null, touchT = 0, resumeTimer = null, dragged = 0, velocity = 0;
   container.addEventListener("touchstart", e => {
     if (!track) return;
     touchX = e.touches[0].clientX;
+    touchT = performance.now();
     dragged = 0;
+    velocity = 0;
+    fling = 0;
     hovering = true;
     speed = 0;
     clearTimeout(resumeTimer);
@@ -1477,13 +1499,20 @@ const Strip = (() => {
   container.addEventListener("touchmove", e => {
     if (!track || touchX === null) return;
     const x = e.touches[0].clientX;
-    offset += touchX - x;
+    const now = performance.now();
+    const d = (touchX - x) * SWIPE_GAIN;
+    offset += d;
     dragged += Math.abs(touchX - x);
+    const dt = Math.max(now - touchT, 1) / 1000;
+    velocity = velocity * 0.6 + (d / dt) * 0.4;   // smoothed swipe speed, px/s
     touchX = x;
+    touchT = now;
   }, { passive: true });
   container.addEventListener("touchend", () => {
+    // a finger that stopped before lifting doesn't fling
+    if (touchX !== null && performance.now() - touchT < 100) fling = velocity;
     touchX = null;
-    resumeTimer = setTimeout(() => { hovering = false; }, 2500);
+    resumeTimer = setTimeout(() => { hovering = false; }, RESUME_DELAY);
   });
 
   container.addEventListener("mouseenter", () => { hovering = true; });
