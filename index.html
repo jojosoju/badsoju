@@ -119,6 +119,11 @@ body {
 body, a {
   cursor: crosshair !important;
 }
+/* work links are real links now (each shoot has its own address): keep their old look */
+a[data-project] {
+  color: inherit;
+  text-decoration: none;
+}
 
 .name h1 {
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -630,67 +635,67 @@ body.melt-home .content { pointer-events: auto; }
 
   <div class="sidebar-top">
     <div class="name">
-      <h1><a data-project="JOSEPH KOH">JOSEPH KOH</a></h1>
+      <h1><a data-project="JOSEPH KOH" href="/">JOSEPH KOH</a></h1>
     </div>
     <button class="menu-toggle" id="menu-toggle" aria-label="Work menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 <div class="menu-section top-sections">
-  <h2><b><a class="section-link" data-project="PHOTO">PHOTO</a></b></h2>
-  <h2><b><a class="section-link" data-project="VIDEO">VIDEO</a></b></h2>
+  <h2><b><a class="section-link" data-project="PHOTO" href="/photo/">PHOTO</a></b></h2>
+  <h2><b><a class="section-link" data-project="VIDEO" href="/video/">VIDEO</a></b></h2>
 </div>
 <h2 class="menu-section"><b>↑↓ SCROLL WORK ↑↓</b></h2>
   <div class="sidebar-scroll menu-section">
     
     <div class="projects">
-        <a data-project="National Gallery Singapore">National Gallery Singapore: Stories on the Bench</a>
-        <a data-project="VOGUE KOREA">VOGUE KOREA Louis Vuitton 2023</a>
-        <a data-project="F Zine Louis Vuitton 2024">F Zine Louis Vuitton 2024</a>
-        <a data-project="NUYOU Singapore 2024">NUYOU Singapore 2024</a>
-        <a data-project="JF3 2025 Future Loundry RAGA">JF3 2025: Future Loundry RAGA</a>
-        <a data-project="F Zine 2023">FEMALE Magazine 2023</a>
-        <a data-project="AESYNCTX 2024 Fall Winter">AESYNCTX 2024 Fall/Winter</a>
-        <a data-project="Carhartt WIP x The Salvages DAZED & DISCO">Carhartt WIP x The Salvages DAZED & DISCO</a>
-        <a data-project="GATA Magazine Future Loundry">GATA Magazine Future Loundry</a>
-        <a data-project="Jain Kim 김자인 for Redbull">Jain Kim 김자인 for Redbull</a>
-        <a data-project="The BEUTER">The BEUTER</a>
-        <a data-project="You Want To Be Pure Again">You Want To Be Pure Again?</a>
-        <a data-project="Blue Lovenote Freestyle">Blue Lovenote Freestyle</a>
-        <a data-project="SKINARMA">SKINARMA</a>
-        <a data-project="DAMNSEL">DAMNSEL</a>
-        <a data-project="All Your Secrets Safe With Me">All Your Secrets Safe With Me</a>
-        <a data-project="Come Back Home for SAEMINUIM">Come Back Home for SAEMINUIM</a>
-        <a data-project="元素灵 EVA">元素灵 EVA</a>
-        <a data-project="Lisa Von Tang 2024">Lisa Von Tang 2024/2025</a>
-        <a data-project="4 Sided Flask Runway for Toyota Singapore">4 Sided Flask Runway for Toyota Singapore</a>
-        <a data-project="Self + Defense">Self + Defense</a>
-        <a data-project="Tokyo Analog">Tokyo Analog Vol.35</a>
-        <a data-project="JF3 Deepscroll Healing">JF3 2024: Deepscroll Healing</a>
-        <a data-project="NAVERREALM">NAVERREALM</a>
-        <a data-project="Handsome Guy Omakase">Handsome Guy Omakase</a>
-        <a data-project="GIRLS NIGHT OUT">GIRLS NIGHT OUT</a>
-        <a data-project="P O S T H U M A N S">P O S T H U M A N S</a>
-        <a data-project="Party of one">Party of one</a>
-        <a data-project="take a look around when you're going down because you'll never feel so high">
+        <a data-project="National Gallery Singapore" href="/national-gallery-singapore/">National Gallery Singapore: Stories on the Bench</a>
+        <a data-project="VOGUE KOREA" href="/vogue-korea/">VOGUE KOREA Louis Vuitton 2023</a>
+        <a data-project="F Zine Louis Vuitton 2024" href="/f-zine-louis-vuitton-2024/">F Zine Louis Vuitton 2024</a>
+        <a data-project="NUYOU Singapore 2024" href="/nuyou-singapore-2024/">NUYOU Singapore 2024</a>
+        <a data-project="JF3 2025 Future Loundry RAGA" href="/jf3-2025-future-loundry-raga/">JF3 2025: Future Loundry RAGA</a>
+        <a data-project="F Zine 2023" href="/female-magazine-2023/">FEMALE Magazine 2023</a>
+        <a data-project="AESYNCTX 2024 Fall Winter" href="/aesynctx-2024-fall-winter/">AESYNCTX 2024 Fall/Winter</a>
+        <a data-project="Carhartt WIP x The Salvages DAZED & DISCO" href="/carhartt-wip-x-the-salvages-dazed-disco/">Carhartt WIP x The Salvages DAZED & DISCO</a>
+        <a data-project="GATA Magazine Future Loundry" href="/gata-magazine-future-loundry/">GATA Magazine Future Loundry</a>
+        <a data-project="Jain Kim 김자인 for Redbull" href="/jain-kim-for-redbull/">Jain Kim 김자인 for Redbull</a>
+        <a data-project="The BEUTER" href="/the-beuter/">The BEUTER</a>
+        <a data-project="You Want To Be Pure Again" href="/you-want-to-be-pure-again/">You Want To Be Pure Again?</a>
+        <a data-project="Blue Lovenote Freestyle" href="/blue-lovenote-freestyle/">Blue Lovenote Freestyle</a>
+        <a data-project="SKINARMA" href="/skinarma/">SKINARMA</a>
+        <a data-project="DAMNSEL" href="/damnsel/">DAMNSEL</a>
+        <a data-project="All Your Secrets Safe With Me" href="/all-your-secrets-safe-with-me/">All Your Secrets Safe With Me</a>
+        <a data-project="Come Back Home for SAEMINUIM" href="/come-back-home-for-saeminuim/">Come Back Home for SAEMINUIM</a>
+        <a data-project="元素灵 EVA" href="/yuan-su-ling-eva/">元素灵 EVA</a>
+        <a data-project="Lisa Von Tang 2024" href="/lisa-von-tang-2024/">Lisa Von Tang 2024/2025</a>
+        <a data-project="4 Sided Flask Runway for Toyota Singapore" href="/4-sided-flask-runway-for-toyota-singapore/">4 Sided Flask Runway for Toyota Singapore</a>
+        <a data-project="Self + Defense" href="/self-defense/">Self + Defense</a>
+        <a data-project="Tokyo Analog" href="/tokyo-analog/">Tokyo Analog Vol.35</a>
+        <a data-project="JF3 Deepscroll Healing" href="/jf3-deepscroll-healing/">JF3 2024: Deepscroll Healing</a>
+        <a data-project="NAVERREALM" href="/naverrealm/">NAVERREALM</a>
+        <a data-project="Handsome Guy Omakase" href="/handsome-guy-omakase/">Handsome Guy Omakase</a>
+        <a data-project="GIRLS NIGHT OUT" href="/girls-night-out/">GIRLS NIGHT OUT</a>
+        <a data-project="P O S T H U M A N S" href="/posthumans/">P O S T H U M A N S</a>
+        <a data-project="Party of one" href="/party-of-one/">Party of one</a>
+        <a data-project="take a look around when you're going down because you'll never feel so high" href="/take-a-look-around/">
           take a look around when you're going down because you'll never feel so high
         </a>
-        <a data-project="Plastic LOV3">Plastic LOV3</a>
-        <a data-project="Tricia for Charles & Keith">Tricia for Charles & Keith</a>
-        <a data-project="Clarks Originals X A for Arcade">Clarks Originals X A for Arcade</a>
-        <a data-project="Serena for Charles & Keith">Serena Jane for Charles & Keith</a>
-        <a data-project="PORCELAIN">PORCELAIN</a>
-        <a data-project="How Long Will You Stay">How Long Will You Stay?</a>
-        <a data-project="TRICIA AQUA TERRA">TRICIA for Omega</a>
-        <a data-project="Tricia for UGG">Tricia for UGG</a>
-        <a data-project="ROOM SERVICE">ROOM SERVICE</a>
-        <a data-project="Dirty Manners">Dirty Manners</a>
-        <a data-project="H香N G K港N G story for emptymanualco">H香NG K港NG story for emptymanualco</a>
-        <a data-project="Pras The Bandit | HYPEBEAST Indonesia">Pras The Bandit | HYPEBEAST Indonesia</a>
+        <a data-project="Plastic LOV3" href="/plastic-lov3/">Plastic LOV3</a>
+        <a data-project="Tricia for Charles & Keith" href="/tricia-for-charles-keith/">Tricia for Charles & Keith</a>
+        <a data-project="Clarks Originals X A for Arcade" href="/clarks-originals-x-a-for-arcade/">Clarks Originals X A for Arcade</a>
+        <a data-project="Serena for Charles & Keith" href="/serena-jane-for-charles-keith/">Serena Jane for Charles & Keith</a>
+        <a data-project="PORCELAIN" href="/porcelain/">PORCELAIN</a>
+        <a data-project="How Long Will You Stay" href="/how-long-will-you-stay/">How Long Will You Stay?</a>
+        <a data-project="TRICIA AQUA TERRA" href="/tricia-for-omega/">TRICIA for Omega</a>
+        <a data-project="Tricia for UGG" href="/tricia-for-ugg/">Tricia for UGG</a>
+        <a data-project="ROOM SERVICE" href="/room-service/">ROOM SERVICE</a>
+        <a data-project="Dirty Manners" href="/dirty-manners/">Dirty Manners</a>
+        <a data-project="H香N G K港N G story for emptymanualco" href="/hong-kong-story-for-emptymanualco/">H香NG K港NG story for emptymanualco</a>
+        <a data-project="Pras The Bandit | HYPEBEAST Indonesia" href="/pras-the-bandit-hypebeast-indonesia/">Pras The Bandit | HYPEBEAST Indonesia</a>
       </div>
 
     <br><br>
 
     <div class="projects">
-      <a data-project="Personal"><b>Personal</b></a>
+      <a data-project="Personal" href="/personal/"><b>Personal</b></a>
     </div>
   </div>
 
@@ -708,7 +713,7 @@ body.melt-home .content { pointer-events: auto; }
       <p>F ZINE Singapore</p>
     </div>
     <br>
-    <h2><b><a class="section-link" data-project="Music">Music</a></b></h2>
+    <h2><b><a class="section-link" data-project="Music" href="/music/">Music</a></b></h2>
     </div>
 
     <br>
@@ -1411,7 +1416,7 @@ function renderProject(projectName) {
         box.classList.add("show-name");
         return;
       }
-      showProject(shoot.name);
+      goTo(shoot.name);
     });
     return box;
   }
@@ -1570,10 +1575,42 @@ function setActiveLink(projectName) {
   });
 }
 
+// EACH SHOOT HAS ITS OWN ADDRESS (badsoju.online/damnsel/), SET IN ITS LINK'S href.
+// tools/make-shoot-pages.py builds a page at each address so links can be shared.
+function linkFor(projectName) {
+  return Array.from(links).find(l => l.dataset.project === projectName);
+}
+function projectForPath(path) {
+  const clean = p => decodeURI(p).replace(/\/+$/, "") || "/";
+  const link = Array.from(links).find(l => l.getAttribute("href") && clean(l.getAttribute("href")) === clean(path));
+  return link ? link.dataset.project : null;
+}
+function setTitle(projectName) {
+  const link = linkFor(projectName);
+  const title = link ? link.textContent.trim().replace(/\s+/g, " ") : projectName;
+  document.title = projectName === "JOSEPH KOH" ? "JOSEPH KOH" : title + " · JOSEPH KOH";
+}
+// open a page and put its address in the address bar (so back/forward work)
+function goTo(projectName) {
+  const link = linkFor(projectName);
+  const href = link && link.getAttribute("href");
+  if (href && location.pathname !== href) history.pushState({ project: projectName }, "", href);
+  setTitle(projectName);
+  showProject(projectName);
+}
+window.addEventListener("popstate", () => {
+  const projectName = projectForPath(location.pathname) || "JOSEPH KOH";
+  setTitle(projectName);
+  showProject(projectName);
+});
+
 // ADD CLICK EVENT LISTENERS TO ALL LINKS
 links.forEach(link => {
-  link.addEventListener("click", () => {
-    showProject(link.dataset.project);
+  link.addEventListener("click", e => {
+    // cmd/ctrl/shift-click still opens the shoot in a new tab or window
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    goTo(link.dataset.project);
   });
   link.addEventListener("mouseenter", () => {
     warmProject(link.dataset.project);
@@ -1601,8 +1638,11 @@ menuToggle.addEventListener("click", () => {
   setMenu(!document.body.classList.contains("menu-open"));
 });
 
-// SHOW HOMEPAGE BY DEFAULT
-showProject("JOSEPH KOH", true);
+// OPEN THE PAGE IN THE ADDRESS (badsoju.online/damnsel/ opens DAMNSEL), ELSE THE HOMEPAGE
+const startProject = projectForPath(location.pathname) || "JOSEPH KOH";
+history.replaceState({ project: startProject }, "", location.pathname);
+setTitle(startProject);
+showProject(startProject, true);
 
 document.addEventListener("contextmenu", function(e) {
   if (e.target.tagName === "IMG") {
